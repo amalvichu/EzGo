@@ -1,0 +1,74 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bus Portal Admin Dashboard</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <div class="container">
+        <h1>Bus Portal Admin Dashboard</h1>
+        
+        <div class="admin-controls">
+            <a href="/api/admin/export-csv" class="download-btn">Download Final Passenger List (CSV)</a>
+            <div class="admin-form-row">
+                <label for="tripDateInput">Set Trip Date (YYYY-MM-DD):</label>
+                <input type="date" id="tripDateInput">
+                <button id="setTripBtn">Save Trip Date</button>
+            </div>
+            <div class="admin-form-row">
+                <label>Portal Status Override:</label>
+                <button data-status="OPEN" class="status-btn">Force OPEN</button>
+                <button data-status="CLOSED" class="status-btn">Force CLOSED</button>
+                <button data-status="" class="status-btn">Clear Override</button>
+            </div>
+            <div class="admin-form-row">
+                <label for="openDaysInput">Auto-Open Weekdays (0=Mon..6=Sun, comma separated):</label>
+                <input type="text" id="openDaysInput" placeholder="2,4,5">
+                <button id="setOpenDaysBtn">Save Open Days</button>
+            </div>
+        </div>
+
+        <div class="analytics-section">
+            <h2>Booking Analytics</h2>
+            
+            <div class="stats-card">
+                <h3>Weekly Statistics</h3>
+                <p>Total Bookings: {{ weekly_stats.bookings }}</p>
+                <p>Unique Students: {{ weekly_stats.unique_students }}</p>
+            </div>
+
+            {% if booking_trend_url %}
+            <div class="trend-chart">
+                <h3>Booking Trends</h3>
+                <img src="{{ booking_trend_url }}" alt="Booking Trends Chart">
+            </div>
+            {% endif %}
+
+            <div class="popular-times">
+                <h3>Peak Booking Days</h3>
+                <ul>
+                {% for peak in popular_times %}
+                    <li>{{ peak.date }}: {{ peak.bookings }} bookings</li>
+                {% endfor %}
+                </ul>
+            </div>
+        </div>
+
+        <div id="currentStatus" class="status-section">
+            <h2>Current Trip Status</h2>
+            <p id="tripDate"></p>
+            <p id="tripStatus"></p>
+        </div>
+
+        <div id="passengerList" class="passenger-list">
+            <h2>Current Passenger List</h2>
+            <ul id="passengers"></ul>
+        </div>
+    </div>
+    <script src="{% static 'js/admin.js' %}"></script>
+</body>
+</html>

@@ -1,0 +1,262 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+  --primary-color: #2c3e50;
+  --secondary-color: #3498db;
+  --accent-color: #e74c3c;
+  --text-color: #333;
+  --light-gray: #f8f9fa;
+}
+
+body {
+  color: var(--text-color);
+  line-height: 1.6;
+  margin: 0;
+  padding: 0;
+}
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+}
+
+.cta-row {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  margin: 2rem 0;
+  flex-wrap: wrap;
+}
+
+.btn {
+  padding: 0.8rem 1.5rem;
+  border-radius: 4px;
+  text-decoration: none;
+  transition: transform 0.2s;
+}
+
+.btn.primary {
+  background: var(--secondary-color);
+  color: white;
+  border: none;
+}
+
+.btn.outline {
+  border: 2px solid var(--secondary-color);
+  color: var(--secondary-color);
+}
+
+.carousel {
+  margin: 2rem auto;
+  max-width: 800px;
+}
+.carousel-track {
+    display: flex;
+    transition: transform 0.6s ease;
+}
+.carousel-slide {
+    min-width: 100%;
+    position: relative;
+}
+.carousel-slide img {
+    width: 100%;
+    display: block;
+    background: #e9f2fb;
+}
+.carousel .caption {
+    position: absolute;
+    left: 50%;
+    bottom: 16px;
+    transform: translateX(-50%);
+    background: rgba(0,0,0,0.55);
+    color: #fff;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 0.95rem;
+}
+.carousel-control {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background: rgba(0,0,0,0.4);
+    color: #fff;
+    border: 0;
+    width: 40px;
+    height: 40px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-size: 1.5rem;
+}
+.carousel-control.prev { left: 10px; }
+.carousel-control.next { right: 10px; }
+.carousel-dots {
+    position: absolute;
+    left: 0; right: 0; bottom: 8px;
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+}
+.carousel-dots button {
+    width: 8px; height: 8px; border-radius: 50%; border: 0; cursor: pointer;
+    background: rgba(255,255,255,0.5);
+}
+.carousel-dots button.active { background: #fff; }
+
+.status-message {
+    background-color: #3498db;
+    color: white;
+    padding: 1rem;
+    border-radius: 5px;
+    margin-bottom: 2rem;
+    text-align: center;
+    font-size: 1.2rem;
+}
+.status-pending { background-color: #3498db; }
+.status-open { background-color: #2ecc71; }
+.status-closed { background-color: #e67e22; }
+
+.cta-row {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    margin-bottom: 1.5rem;
+}
+.btn { display: inline-block; padding: 0.7rem 1rem; border-radius: 6px; text-decoration: none; }
+.btn.primary { background: #2ecc71; color: #fff; }
+.btn.outline { border: 1px solid #2c3e50; color: #2c3e50; background: #fff; }
+.btn.link { color: #3498db; text-decoration: underline; }
+
+.form-container {
+    background-color: #f8f9fa;
+    padding: 2rem;
+    border-radius: 5px;
+    margin-bottom: 2rem;
+}
+
+.form-group {
+    margin-bottom: 1.5rem;
+}
+
+label {
+    display: block;
+    margin-bottom: 0.5rem;
+    color: #666;
+    font-weight: bold;
+}
+
+input {
+    width: 100%;
+    padding: 0.8rem;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 1rem;
+}
+
+button {
+    background-color: #2ecc71;
+    color: white;
+    padding: 1rem 2rem;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 1.1rem;
+    width: 100%;
+    transition: background-color 0.3s ease;
+}
+
+button:hover {
+    background-color: #27ae60;
+}
+
+.passenger-list {
+    background-color: #f8f9fa;
+    padding: 2rem;
+    border-radius: 5px;
+}
+
+.passenger-list h2 {
+    color: #2c3e50;
+    margin-bottom: 1rem;
+}
+
+.passenger-list ul {
+    list-style: none;
+}
+
+.passenger-list li {
+    padding: 0.8rem;
+    border-bottom: 1px solid #eee;
+    font-size: 1.1rem;
+}
+
+.passenger-list li:last-child {
+    border-bottom: none;
+}
+
+@media (max-width: 600px) {
+    .container {
+        padding: 1rem;
+    }
+
+    h1 {
+        font-size: 2rem;
+    }
+
+    .form-container,
+    .passenger-list {
+        padding: 1rem;
+    }
+}
+
+.analytics-section {
+    margin: 2rem 0;
+    padding: 1rem;
+    background-color: white;
+    border-radius: 5px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+.stats-card {
+    background-color: #f8f9fa;
+    padding: 1rem;
+    border-radius: 5px;
+    margin-bottom: 1rem;
+}
+
+.trend-chart {
+    margin: 2rem 0;
+    text-align: center;
+}
+
+.trend-chart img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 5px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+.popular-times {
+    background-color: #f8f9fa;
+    padding: 1rem;
+    border-radius: 5px;
+    margin-top: 1rem;
+}
+
+.popular-times ul {
+    list-style: none;
+    padding: 0;
+}
+
+.popular-times li {
+    padding: 0.5rem 0;
+    border-bottom: 1px solid #dee2e6;
+}
+
+.popular-times li:last-child {
+    border-bottom: none;
+}

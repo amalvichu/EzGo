@@ -1,0 +1,31 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cancel Booking - Lavasa Bus</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <div class="container">
+        <h1>Cancel Booking</h1>
+        <div id="statusMessage" class="status-message"></div>
+        <form id="cancelForm">
+            <div class="form-group">
+                <label for="cancelStudentId">Student ID:</label>
+                <input type="text" id="cancelStudentId" required>
+            </div>
+            <button type="submit">Cancel Booking</button>
+            <a href="/" class="btn link">Back to Home</a>
+        </form>
+        <div id="passengerList" class="passenger-list" style="display: none;">
+            <h2>Current Passenger List</h2>
+            <ul id="passengers"></ul>
+        </div>
+    </div>
+    <script src="{% static 'js/main.js' %}"></script>
+</body>
+</html>
+
