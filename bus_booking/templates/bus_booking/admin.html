@@ -8,47 +8,176 @@
     <title>Bus Portal Admin Dashboard</title>
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
 </head>
-<body>
-    <div class="container">
-        <h1>Bus Portal Admin Dashboard</h1>
+<body class="admin-dark">
+    <div class="admin-shell">
+        <aside class="admin-sidebar">
+            <div class="brand">
+                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+                <span>GoLavasa Admin</span>
+            </div>
+            <nav class="admin-nav">
+                <a href="#overview" class="active">Overview</a>
+                <a href="#trip-controls">Trip Controls</a>
+                <a href="#analytics">Analytics</a>
+                <a href="#passengerList">Passenger List</a>
+            </nav>
+        </aside>
+        <main class="admin-content">
+            <div class="admin-header">
+                <h1 class="admin-title">Bus Portal Admin Dashboard</h1>
+                <a href="/" class="btn btn-dark-outline">← Back to site</a>
+            </div>
+
+            <div class="metric-grid" id="overview">
+                <div class="metric">
+                    <div class="card card-dark">
+                        <div>Total Bookings</div>
+                        <div class="value">{{ weekly_stats.bookings }}</div>
+                        <div class="spark"></div>
+                    </div>
+                </div>
+                <div class="metric">
+                    <div class="card card-dark">
+                        <div>Unique Students</div>
+                        <div class="value">{{ weekly_stats.unique_students }}</div>
+                        <div class="spark"></div>
+                    </div>
+                </div>
+                <div class="metric">
+                    <div class="card card-dark">
+                        <div>Status</div>
+                        <div id="tripStatus" class="value">&nbsp;</div>
+                    </div>
+                </div>
+                <div class="metric">
+                    <div class="card card-dark">
+                        <div>Trip Date</div>
+                        <div id="tripDate" class="value">&nbsp;</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="admin-grid" style="margin-top:1rem;">
+                <div class="card card-dark col-8" id="analytics">
+                    <h3>Booking Trends</h3>
+                    {% if booking_trend_url %}
+                    <div class="trend-chart">
+                        <img src="{{ booking_trend_url }}" alt="Booking Trends Chart" style="width:100%; height:auto;"/>
+                    </div>
+                    {% else %}
+                    <p style="color:#94a3b8">Chart unavailable. Install analytics dependencies to enable.</p>
+                    {% endif %}
+                </div>
+                <div class="card card-dark col-4" id="trip-controls">
+                    <h3>Trip Controls</h3>
+                    <div class="admin-form-row" style="display:flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; margin: 0.5rem 0;">
+                        <label for="tripDateInput">Set Trip Date:</label>
+                        <input type="date" id="tripDateInput">
+                        <button id="setTripBtn" class="btn btn-dark-primary">Save</button>
+                    </div>
+                    <div class="admin-form-row" style="display:flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; margin: 0.5rem 0;">
+                        <label>Override:</label>
+                        <button data-status="OPEN" class="btn btn-dark-primary">OPEN</button>
+                        <button data-status="CLOSED" class="btn btn-dark-secondary">CLOSED</button>
+                        <button data-status="" class="btn btn-dark-outline">Clear</button>
+                    </div>
+                    <div class="admin-form-row" style="display:flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; margin: 0.5rem 0;">
+                        <label for="openDaysInput">Auto-Open Days:</label>
+                        <input type="text" id="openDaysInput" placeholder="2,4,5">
+                        <button id="setOpenDaysBtn" class="btn btn-dark-primary">Save</button>
+                    </div>
+                    <div class="card-actions" style="margin-top:0.75rem;">
+                        <a href="/api/admin/export-csv/" class="btn btn-dark-outline">Download CSV</a>
+                    </div>
+                </div>
+                <div class="card card-dark col-12" id="passengerList">
+                    <h3>Current Passenger List</h3>
+                    <ul id="passengers"></ul>
+                </div>
+            </div>
+        </main>
+    </div>
+        <div class="admin-header">
+            <h1 class="admin-title">Bus Portal Admin Dashboard</h1>
+            <a href="/" class="btn btn-outline">← Back to site</a>
+        </div>
         
-        <div class="admin-controls">
-            <a href="/api/admin/export-csv" class="download-btn">Download Final Passenger List (CSV)</a>
-            <div class="admin-form-row">
-                <label for="tripDateInput">Set Trip Date (YYYY-MM-DD):</label>
-                <input type="date" id="tripDateInput">
-                <button id="setTripBtn">Save Trip Date</button>
+        <div class="admin-grid">
+            <div class="card col-12">
+                <div class="card-actions">
+                    <a href="/api/admin/export-csv/" class="btn btn-outline">Download Final Passenger List (CSV)</a>
+                </div>
             </div>
-            <div class="admin-form-row">
-                <label>Portal Status Override:</label>
-                <button data-status="OPEN" class="status-btn">Force OPEN</button>
-                <button data-status="CLOSED" class="status-btn">Force CLOSED</button>
-                <button data-status="" class="status-btn">Clear Override</button>
+            <div class="card col-6">
+                <h3>Trip Settings</h3>
+                <div class="admin-form-row" style="display:flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; margin: 0.5rem 0;">
+                    <label for="tripDateInput">Set Trip Date:</label>
+                    <input type="date" id="tripDateInput">
+                    <button id="setTripBtn" class="btn btn-primary">Save Trip Date</button>
+                </div>
+                <div class="admin-form-row" style="display:flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; margin: 0.5rem 0;">
+                    <label>Portal Status Override:</label>
+                    <button data-status="OPEN" class="btn btn-primary">Force OPEN</button>
+                    <button data-status="CLOSED" class="btn btn-secondary">Force CLOSED</button>
+                    <button data-status="" class="btn btn-outline">Clear Override</button>
+                </div>
+                <div class="admin-form-row" style="display:flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; margin: 0.5rem 0;">
+                    <label for="openDaysInput">Auto-Open Weekdays (0=Mon..6=Sun, comma separated):</label>
+                    <input type="text" id="openDaysInput" placeholder="2,4,5">
+                    <button id="setOpenDaysBtn" class="btn btn-primary">Save Open Days</button>
+                </div>
             </div>
-            <div class="admin-form-row">
-                <label for="openDaysInput">Auto-Open Weekdays (0=Mon..6=Sun, comma separated):</label>
-                <input type="text" id="openDaysInput" placeholder="2,4,5">
-                <button id="setOpenDaysBtn">Save Open Days</button>
+            <div class="card col-6" id="currentStatus">
+                <h3>Current Trip Status</h3>
+                <p id="tripDate"></p>
+                <p id="tripStatus"></p>
+            </div>
+            <div class="card col-8">
+                <h3>Booking Analytics</h3>
+                {% if booking_trend_url %}
+                <div class="trend-chart">
+                    <img src="{{ booking_trend_url }}" alt="Booking Trends Chart" style="width:100%; height:auto;"/>
+                </div>
+                {% else %}
+                <p style="color:#6c757d">Chart unavailable. Install analytics dependencies to enable.</p>
+                {% endif %}
+            </div>
+            <div class="card col-4">
+                <h3>Weekly Statistics</h3>
+                <p>Total Bookings: {{ weekly_stats.bookings }}</p>
+                <p>Unique Students: {{ weekly_stats.unique_students }}</p>
+                <h3 style="margin-top:1rem;">Peak Booking Days</h3>
+                <ul>
+                {% for peak in popular_times %}
+                    <li>{{ peak.date }}: {{ peak.bookings }} bookings</li>
+                {% empty %}
+                    <li>No data yet</li>
+                {% endfor %}
+                </ul>
+            </div>
+            <div class="card col-12" id="passengerList">
+                <h3>Current Passenger List</h3>
+                <ul id="passengers"></ul>
             </div>
         </div>
 
-        <div class="analytics-section">
+        <div class="analytics-section" style="margin: 2rem 0;">
             <h2>Booking Analytics</h2>
             
-            <div class="stats-card">
+            <div class="stats-card" style="background:#fff; padding:1rem; border-radius:8px; box-shadow: var(--card-shadow); margin: 1rem 0;">
                 <h3>Weekly Statistics</h3>
                 <p>Total Bookings: {{ weekly_stats.bookings }}</p>
                 <p>Unique Students: {{ weekly_stats.unique_students }}</p>
             </div>
 
             {% if booking_trend_url %}
-            <div class="trend-chart">
+            <div class="trend-chart" style="background:#fff; padding:1rem; border-radius:8px; box-shadow: var(--card-shadow); margin: 1rem 0;">
                 <h3>Booking Trends</h3>
                 <img src="{{ booking_trend_url }}" alt="Booking Trends Chart">
             </div>
             {% endif %}
 
-            <div class="popular-times">
+            <div class="popular-times" style="background:#fff; padding:1rem; border-radius:8px; box-shadow: var(--card-shadow); margin: 1rem 0;">
                 <h3>Peak Booking Days</h3>
                 <ul>
                 {% for peak in popular_times %}
@@ -58,13 +187,13 @@
             </div>
         </div>
 
-        <div id="currentStatus" class="status-section">
+        <div id="currentStatus" class="status-section" style="background:#fff; padding:1rem; border-radius:8px; box-shadow: var(--card-shadow); margin: 1rem 0;">
             <h2>Current Trip Status</h2>
             <p id="tripDate"></p>
             <p id="tripStatus"></p>
         </div>
 
-        <div id="passengerList" class="passenger-list">
+        <div id="passengerList" class="passenger-list" style="background:#fff; padding:1rem; border-radius:8px; box-shadow: var(--card-shadow); margin: 1rem 0;">
             <h2>Current Passenger List</h2>
             <ul id="passengers"></ul>
         </div>

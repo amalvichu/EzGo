@@ -1,5 +1,7 @@
 import numpy as np
 import pandas as pd
+import matplotlib
+matplotlib.use('Agg')  # Use non-GUI backend for server environment
 import matplotlib.pyplot as plt
 from datetime import datetime, timedelta
 from .models import BusTrip, Booking

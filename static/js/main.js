@@ -1,172 +1,253 @@
 document.addEventListener('DOMContentLoaded', function() {
-    // Carousel (only on index page)
-    (function initCarousel(){
-        const carousel = document.getElementById('heroCarousel');
-        if (!carousel) return;
-        const track = carousel.querySelector('.carousel-track');
-        const slides = Array.from(carousel.querySelectorAll('.carousel-slide'));
-        const prev = carousel.querySelector('.prev');
-        const next = carousel.querySelector('.next');
-        const dotsWrap = carousel.querySelector('.carousel-dots');
-        let index = 0;
+    // --- DOM Element References (support old and new DOM IDs) ---
+    const statusCard = document.getElementById('status-card');
+    const statusTitle = document.getElementById('status-title') || document.querySelector('#statusMessage');
+    const statusDescription = document.getElementById('status-description') || document.querySelector('#statusMessage');
 
-        slides.forEach((_, i) => {
-            const dot = document.createElement('button');
-            if (i === 0) dot.classList.add('active');
-            dot.addEventListener('click', () => goTo(i));
-            dotsWrap.appendChild(dot);
-        });
+    const bookingSection = document.getElementById('booking-section');
+    const cancellationSection = document.getElementById('cancellation-section');
+    const passengerListSection = document.getElementById('passenger-list-section') || document.getElementById('passengerList');
 
-        function goTo(i){
-            index = (i + slides.length) % slides.length;
-            track.style.transform = `translateX(-${index * 100}%)`;
-            dotsWrap.querySelectorAll('button').forEach((d, di) => {
-                d.classList.toggle('active', di === index);
-            });
-        }
-        function nextSlide(){ goTo(index + 1); }
-        function prevSlide(){ goTo(index - 1); }
-        next && next.addEventListener('click', nextSlide);
-        prev && prev.addEventListener('click', prevSlide);
-        setInterval(nextSlide, 5000);
-    })();
-
-    const statusMessage = document.getElementById('statusMessage');
-    const passengerList = document.getElementById('passengerList');
+    const bookForm = document.getElementById('bookForm');
+    const cancelForm = document.getElementById('cancelForm');
+    
     const passengersList = document.getElementById('passengers');
+    const passengerCount = document.getElementById('passenger-count');
 
-    // Check trip status on page load
-    checkTripStatus();
+    // --- State Management ---
+    const API_URL = '/api/trip-status/';
+    let currentTripStatus = null;
 
-    // Function to check trip status
-    let latestStatus = null;
-    function checkTripStatus() {
-        fetch('/api/trip-status/')
-            .then(response => response.json())
-            .then(data => {
-                const status = data.status;
-                const tripDate = data.trip_date;
-                latestStatus = status;
-                
-                if (statusMessage) {
-                    statusMessage.classList.remove('status-pending','status-open','status-closed');
-                    statusMessage.textContent = `Trip ${tripDate} is ${status}`;
-                    if (status === 'OPEN') statusMessage.classList.add('status-open');
-                    else if (status === 'PENDING') statusMessage.classList.add('status-pending');
-                    else statusMessage.classList.add('status-closed');
-                }
-                
-                renderPassengerList(data.bookings || []);
-            })
-            .catch(error => {
-                console.error('Error:', error);
-                if (statusMessage) {
-                    statusMessage.textContent = 'Error checking trip status';
-                }
-            });
+    // --- Functions ---
+
+    /**
+     * Hides all dynamic sections on the page.
+     */
+    function hideAllSections() {
+        if (bookingSection) bookingSection.classList.add('hidden');
+        if (cancellationSection) cancellationSection.classList.add('hidden');
+        if (passengerListSection) passengerListSection.classList.add('hidden');
     }
 
-    // Function to update passenger list
+    /**
+     * Renders the UI based on the trip status received from the API.
+     * @param {object} data - The API response data.
+     */
+    function renderUI(data) {
+        currentTripStatus = data.status;
+        const tripDate = data.trip_date;
+
+        hideAllSections();
+        if (statusCard) statusCard.classList.remove('status-open', 'status-pending', 'status-closed');
+
+        switch (currentTripStatus) {
+            case 'OPEN':
+                if (statusCard) statusCard.classList.add('status-open');
+                if (statusTitle) statusTitle.textContent = `Booking is OPEN for ${tripDate}`;
+                if (statusDescription && statusDescription !== statusTitle) statusDescription.textContent = "You can book or cancel your seat now.";
+                if (bookingSection) bookingSection.classList.remove('hidden');
+                if (cancellationSection) cancellationSection.classList.remove('hidden');
+                break;
+            case 'PENDING':
+                if (statusCard) statusCard.classList.add('status-pending');
+                if (statusTitle) statusTitle.textContent = 'Booking Opens Soon';
+                if (statusDescription && statusDescription !== statusTitle) statusDescription.textContent = `Check back on Friday to book your seat for the trip on ${tripDate}.`;
+                break;
+            case 'CLOSED':
+                if (statusCard) statusCard.classList.add('status-closed');
+                if (statusTitle) statusTitle.textContent = `Booking is CLOSED for ${tripDate}`;
+                if (statusDescription && statusDescription !== statusTitle) statusDescription.textContent = "The final passenger list is now available below.";
+                if (passengerListSection) passengerListSection.classList.remove('hidden');
+                renderPassengerList(data.bookings || []);
+                break;
+            default:
+                if (statusTitle) statusTitle.textContent = 'Error';
+                if (statusDescription && statusDescription !== statusTitle) statusDescription.textContent = 'Could not determine the trip status. Please try again later.';
+        }
+    }
+    
+    /**
+     * Populates the passenger list in the UI.
+     * @param {Array} bookings - An array of booking objects.
+     */
     function renderPassengerList(bookings) {
-        if (!passengerList || !passengersList) return;
-        
+        if (!passengersList) return;
+        passengersList.innerHTML = '';
         if (bookings && bookings.length > 0) {
-            passengerList.style.display = 'block';
-            passengersList.innerHTML = '';
+            if (passengerCount) passengerCount.textContent = `Total Passengers: ${bookings.length}`;
             bookings.forEach(b => {
                 const li = document.createElement('li');
                 li.textContent = `${b.student_name} (${b.student_id})`;
                 passengersList.appendChild(li);
             });
-        } else {
-            passengerList.style.display = 'none';
-            passengersList.innerHTML = '';
+        } else if (passengerCount) {
+            passengerCount.textContent = 'No passengers have booked yet.';
         }
     }
-
-    // Handle booking form submission (only on book page)
-    const bookForm = document.getElementById('bookForm');
-    if (bookForm) {
-        bookForm.addEventListener('submit', function(e) {
-            e.preventDefault();
-            const studentName = document.getElementById('studentName').value;
-            const studentId = document.getElementById('studentId').value;
-
-            fetch('/api/book/', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRFToken': getCookie('csrftoken')
-                },
-                body: JSON.stringify({
-                    student_name: studentName,
-                    student_id: studentId
-                })
-            })
-            .then(response => response.json())
-            .then(data => {
-                if (data.success) {
-                    alert('Booking successful');
-                    bookForm.reset();
-                    checkTripStatus();
-                } else if (data.error) {
-                    alert(data.error);
+    
+    /**
+     * Fetches the latest trip status from the server and updates the UI.
+     */
+    function fetchTripStatus() {
+        fetch(API_URL)
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Network response was not ok');
                 }
+                return response.json();
+            })
+            .then(data => {
+                renderUI(data);
             })
             .catch(error => {
-                console.error('Error:', error);
-                alert('Error booking seat');
+                console.error('Error fetching trip status:', error);
+                if (statusTitle) statusTitle.textContent = 'Connection Error';
+                if (statusDescription && statusDescription !== statusTitle) statusDescription.textContent = 'Could not connect to the server. Please check your internet connection and refresh the page.';
             });
-        });
     }
 
-    // Handle cancellation form submission (only on cancel page)
-    const cancelForm = document.getElementById('cancelForm');
-    if (cancelForm) {
-        cancelForm.addEventListener('submit', function(e) {
-            e.preventDefault();
-            const studentId = document.getElementById('cancelStudentId').value;
+    // --- Event Listeners ---
 
-            fetch('/api/cancel/', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRFToken': getCookie('csrftoken')
-                },
-                body: JSON.stringify({
-                    student_id: studentId
-                })
-            })
-            .then(response => response.json())
-            .then(data => {
-                if (data.success) {
-                    alert('Booking cancelled');
-                    cancelForm.reset();
-                    checkTripStatus();
-                } else if (data.error) {
-                    alert(data.error);
-                }
-            })
-            .catch(error => {
-                console.error('Error:', error);
-                alert('Error cancelling booking');
-            });
-        });
-    }
+    // Handle Booking Form Submission
+    if (bookForm) bookForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        const studentName = document.getElementById('studentName').value;
+        const studentId = document.getElementById('studentId').value;
 
-    // Function to get CSRF token from cookies
-    function getCookie(name) {
-        let cookieValue = null;
-        if (document.cookie && document.cookie !== '') {
-            const cookies = document.cookie.split(';');
-            for (let i = 0; i < cookies.length; i++) {
-                const cookie = cookies[i].trim();
-                if (cookie.substring(0, name.length + 1) === (name + '=')) {
-                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
-                    break;
-                }
+        fetch('/api/book/', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                student_name: studentName,
+                student_id: studentId
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('Booking successful!');
+                bookForm.reset();
+            } else if (data.error) {
+                alert(`Booking failed: ${data.error}`);
             }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('An error occurred while booking.');
+        });
+    });
+
+    // Handle Cancellation Form Submission
+    if (cancelForm) cancelForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        const studentId = document.getElementById('cancelStudentId').value;
+
+        fetch('/api/cancel/', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                student_id: studentId
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('Your booking has been cancelled.');
+                cancelForm.reset();
+            } else if (data.error) {
+                alert(`Cancellation failed: ${data.error}`);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('An error occurred during cancellation.');
+        });
+    });
+
+    // --- Initial Load ---
+    fetchTripStatus();
+
+    // --- Carousel Initialization ---
+    const carousel = document.getElementById('heroCarousel');
+    if (carousel) {
+        const track = carousel.querySelector('.carousel-track');
+        const slides = Array.from(carousel.querySelectorAll('.carousel-slide'));
+        const prevBtn = carousel.querySelector('.carousel-control.prev');
+        const nextBtn = carousel.querySelector('.carousel-control.next');
+        const dotsContainer = carousel.querySelector('.carousel-dots');
+
+        let currentIndex = Math.max(0, slides.findIndex(s => s.classList.contains('active')));
+        if (currentIndex < 0) currentIndex = 0;
+        let autoPlayTimer = null;
+        const autoPlayIntervalMs = 5000;
+
+        function goTo(index) {
+            if (!track || slides.length === 0) return;
+            currentIndex = (index + slides.length) % slides.length;
+            const offset = -currentIndex * 100;
+            track.style.transform = `translateX(${offset}%)`;
+            slides.forEach((s, i) => s.classList.toggle('active', i === currentIndex));
+            updateDots();
         }
-        return cookieValue;
+
+        function next() { goTo(currentIndex + 1); }
+        function prev() { goTo(currentIndex - 1); }
+
+        function buildDots() {
+            if (!dotsContainer) return;
+            dotsContainer.innerHTML = '';
+            slides.forEach((_, i) => {
+                const btn = document.createElement('button');
+                btn.setAttribute('aria-label', `Slide ${i + 1}`);
+                btn.addEventListener('click', () => goTo(i));
+                dotsContainer.appendChild(btn);
+            });
+            updateDots();
+        }
+
+        function updateDots() {
+            if (!dotsContainer) return;
+            const buttons = dotsContainer.querySelectorAll('button');
+            buttons.forEach((b, i) => b.classList.toggle('active', i === currentIndex));
+        }
+
+        function startAuto() {
+            stopAuto();
+            autoPlayTimer = setInterval(next, autoPlayIntervalMs);
+        }
+        function stopAuto() {
+            if (autoPlayTimer) clearInterval(autoPlayTimer);
+            autoPlayTimer = null;
+        }
+
+        // Controls
+        if (nextBtn) nextBtn.addEventListener('click', () => { next(); startAuto(); });
+        if (prevBtn) prevBtn.addEventListener('click', () => { prev(); startAuto(); });
+
+        // Hover pause
+        carousel.addEventListener('mouseenter', stopAuto);
+        carousel.addEventListener('mouseleave', startAuto);
+
+        // Basic swipe support
+        let startX = null;
+        carousel.addEventListener('touchstart', (e) => {
+            startX = e.touches[0].clientX;
+        }, { passive: true });
+        carousel.addEventListener('touchmove', (e) => {
+            // ignore
+        }, { passive: true });
+        carousel.addEventListener('touchend', (e) => {
+            if (startX == null) return;
+            const dx = e.changedTouches[0].clientX - startX;
+            if (Math.abs(dx) > 40) {
+                if (dx < 0) { next(); } else { prev(); }
+                startAuto();
+            }
+            startX = null;
+        });
+
+        buildDots();
+        goTo(currentIndex);
+        startAuto();
     }
 });

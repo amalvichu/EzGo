@@ -6,7 +6,10 @@ from .models import BusTrip, Booking, AdminSettings
 from datetime import datetime, timedelta
 import json
 import csv
-from .analytics import BookingAnalytics
+try:
+    from .analytics import BookingAnalytics
+except Exception:
+    BookingAnalytics = None
 import os
 
 def get_next_sunday():
@@ -48,11 +51,23 @@ def cancel_page(request):
     return render(request, 'bus_booking/cancel.html')
 
 def admin_dashboard(request):
-    analytics = BookingAnalytics()
+    weekly_stats = {'bookings': 0, 'unique_students': 0}
+    booking_trend_url = None
+    popular_times = []
+
+    if BookingAnalytics is not None:
+        try:
+            analytics = BookingAnalytics()
+            weekly_stats = analytics.get_weekly_stats()
+            booking_trend_url = analytics.generate_booking_trend_plot()
+            popular_times = analytics.get_popular_booking_times()
+        except Exception:
+            pass
+
     context = {
-        'weekly_stats': analytics.get_weekly_stats(),
-        'booking_trend_url': analytics.generate_booking_trend_plot(),
-        'popular_times': analytics.get_popular_booking_times()
+        'weekly_stats': weekly_stats,
+        'booking_trend_url': booking_trend_url,
+        'popular_times': popular_times
     }
     return render(request, 'bus_booking/admin.html', context)
 

@@ -1,35 +1,53 @@
 {% load static %}
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Book Seat - Lavasa Bus</title>
+    <title>Book Your Seat - GoLavasa</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
 </head>
-<body>
-    <div class="container">
-        <h1>Book Your Seat</h1>
-        <div id="statusMessage" class="status-message"></div>
-        <form id="bookForm">
-            <div class="form-group">
-                <label for="studentName">Student Name:</label>
-                <input type="text" id="studentName" required>
+<body class="form-page-body">
+    <div class="form-wrapper">
+        <div class="form-side">
+            <a href="/" class="logo form-logo">
+                <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="M12 5 9.04 7.96a2.17 2.17 0 0 0 0 3.08v0c.82.82 2.13.82 2.94 0l.06-.06L12 11l2.94-2.96a2.17 2.17 0 0 1 3.08 0v0c.82.82.82 2.13 0 2.94l0 0L12 11Z"/></svg>
+                <span>GoLavasa</span>
+            </a>
+            <div class="form-side-content">
+                <h2>Reserve your Sunday seat</h2>
+                <p>Bookings are open Friday to Saturday. Fill in your details to confirm your ride.</p>
             </div>
-            <div class="form-group">
-                <label for="studentId">Student ID:</label>
-                <input type="text" id="studentId" required>
+            <div class="form-side-footer">
+                <a href="/">← Back to Homepage</a>
             </div>
-            <button type="submit">Book Seat</button>
-            <a href="/" class="btn link">Back to Home</a>
-        </form>
-        <div id="passengerList" class="passenger-list" style="display: none;">
-            <h2>Current Passenger List</h2>
-            <ul id="passengers"></ul>
         </div>
+
+        <main class="form-main">
+            <div class="form-container">
+                <div class="form-header">
+                    <h2>Book Your Seat</h2>
+                    <p>Enter your details to reserve your spot on the next Sunday bus.</p>
+                </div>
+                <div id="statusMessage" class="status-message-form"></div>
+                <form id="bookForm">
+                    <div class="form-group">
+                        <label for="studentName">Full Name</label>
+                        <input type="text" id="studentName" placeholder="e.g., Jane Doe" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="studentId">Student ID</label>
+                        <input type="text" id="studentId" placeholder="e.g., L2023001" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-full">Confirm My Booking</button>
+                </form>
+            </div>
+        </main>
     </div>
-    <script src="{% static 'js/main.js' %}"></script>
+
+    <script src="{% static 'js/book.js' %}"></script>
 </body>
 </html>
-

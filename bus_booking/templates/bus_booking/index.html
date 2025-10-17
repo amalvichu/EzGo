@@ -1,50 +1,94 @@
 {% load static %}
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Lavasa Weekend Bus Portal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
 </head>
 <body>
-    <div class="container">
-        <h1>Lavasa Weekend Bus Portal</h1>
-        <div class="carousel" id="heroCarousel">
-            <div class="carousel-track">
-                <div class="carousel-slide active">
-                    <img src="{% static 'images/slide1.svg' %}" alt="Weekly Bus">
-                    <div class="caption">Book your Sunday ride every Fri-Sat</div>
+    <header class="header">
+        <div class="container">
+            <div class="logo">
+                <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="M12 5 9.04 7.96a2.17 2.17 0 0 0 0 3.08v0c.82.82 2.13.82 2.94 0l.06-.06L12 11l2.94-2.96a2.17 2.17 0 0 1 3.08 0v0c.82.82.82 2.13 0 2.94l0 0L12 11Z"/></svg>
+                <span>GoLavasa</span>
+            </div>
+            <nav>
+                <a href="/dashboard/" class="btn btn-outline">Committee Dashboard</a>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <!-- Hero Section with Carousel -->
+        <section class="hero">
+            <!-- Hero Section with Carousel -->
+            <div class="carousel" id="heroCarousel">
+              <div class="carousel-track">
+                <!-- First slide: Updated to local image -->
+                <div class="carousel-slide active" style="background-image: url('/static/images/bus1.jpg');">
+                  <div class="caption">
+                    <h1>Your Weekly Ride to Pune</h1>
+                    <p>Book your Sunday seat every Friday & Saturday. Simple and reliable.</p>
+                  </div>
                 </div>
-                <div class="carousel-slide">
-                    <img src="{% static 'images/slide2.svg' %}" alt="Safe Travel">
-                    <div class="caption">Safe and organized committee-managed travel</div>
+                <div class="carousel-slide" style="background-image: url('https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?q=80&w=1887&auto=format&fit=crop');">
+                 <div class="caption">
+                    <h1>Safe & Organized Travel</h1>
+                    <p>A committee-managed service you can trust for a smooth journey.</p>
                 </div>
-                <div class="carousel-slide">
-                    <img src="{% static 'images/slide3.svg' %}" alt="Passenger List">
-                    <div class="caption">View final passenger list on Sunday</div>
-                </div>
+            </div>
+            <!-- Third slide: Updated to local image -->
+            <div class="carousel-slide" style="background-image: url('/static/images/slide3.svg');">
+             <div class="caption">
+                <h1>Stay Updated</h1>
+                <p>View the final passenger list right here after bookings close.</p>
+            </div>
             </div>
             <button class="carousel-control prev" aria-label="Previous">‹</button>
             <button class="carousel-control next" aria-label="Next">›</button>
             <div class="carousel-dots"></div>
-        </div>
-        
-        <div id="statusMessage" class="status-message"></div>
-        <div class="cta-row">
-            <a href="/book/" class="btn primary">Book Seat</a>
-            <a href="/cancel/" class="btn outline">Cancel Booking</a>
-            <a href="/dashboard/" class="btn link">Committee Dashboard</a>
-        </div>
-        
-        
+          </div>
+        </section>
 
-        <div id="passengerList" class="passenger-list" style="display: none;">
-            <h2>Passenger List</h2>
-            <ul id="passengers"></ul>
+        <!-- Booking Actions Section -->
+        <section class="booking-actions">
+            <div class="container">
+                <div id="statusMessage" class="status-message">Loading status...</div>
+                
+                <div class="description-text">
+                    <h2>Welcome to the Official Bus Portal</h2>
+                    <p>This portal is your one-stop solution for booking the weekly Sunday bus to Pune. The booking window is open from Friday morning until Saturday evening. You can book your seat, cancel if your plans change, and view the final passenger list all in one place.</p>
+                </div>
+
+                <div class="cta-row">
+                    <a href="/book/" class="btn btn-primary">Book a Seat</a>
+                    <a href="/cancel/" class="btn btn-secondary">Cancel My Booking</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Passenger List Section (Initially Hidden) -->
+        <section id="passengerList" class="passenger-list-section" style="display: none;">
+            <div class="container">
+                <h2>Final Passenger List</h2>
+                <ul id="passengers"></ul>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2025 Lavasa Student Committee. All rights reserved.</p>
         </div>
-    </div>
+    </footer>
+
     <script src="{% static 'js/main.js' %}"></script>
 </body>
 </html>
+The first slide uses `bus1.jpg` and the third uses `slide3.svg` from the `static/images` folder. Ensure the image filenames match those in your project. The text content remains unchanged.
+
